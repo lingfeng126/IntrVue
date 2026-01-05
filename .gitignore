@@ -1,0 +1,36 @@
+# General
+.DS_Store
+.idea/
+.vscode/
+*.log
+*.swp
+*.swo
+
+# Python / Backend
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.env
+
+# Backend Specific
+backend/debug_audio/
+
+# Transcription Service Specific
+transcription_service/models/
+transcription_service/debug_audio/
+
+# Frontend / Node
+node_modules/
+npm-debug.log
+yarn-error.log
+dist/
+build/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# OS
+Thumbs.db

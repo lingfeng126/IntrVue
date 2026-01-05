@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-multipart
+faster-whisper
+websockets
+webrtcvad
+nvidia-cublas-cu12
+nvidia-cudnn-cu12
