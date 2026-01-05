@@ -1,0 +1,76 @@
+services:
+  # ---------------------------------------------------------------------------
+  # Transcription Service (GPU-enabled)
+  # ---------------------------------------------------------------------------
+  transcription-service:
+    build: 
+      context: ./transcription_service
+      dockerfile: Dockerfile
+    container_name: transcription-service
+    ports:
+      - "8002:8000"
+    volumes:
+      - ./transcription_service/models:/app/models # Persist models
+      - ./transcription_service/main.py:/app/main.py # Hot reload logic
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Backend API
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend
+    ports:
+      - "8000:8000"
+    environment:
+      - TRANSCRIPTION_SERVICE_URL=http://transcription-service:8000
+      # Ensure you set these in a .env file or pass them securely
+      - MONGO_URL=${MONGO_URL:-mongodb://mongodb:27017}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL}
+      - OPENAI_MODEL=${OPENAI_MODEL}
+    depends_on:
+      - transcription-service
+      - mongodb
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Frontend (Nginx)
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Database (MongoDB)
+  # ---------------------------------------------------------------------------
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
